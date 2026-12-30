@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Feliz Navidad y Muchas Gracias!</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: radial-gradient(circle, #0e2a1d 0%, #051610 100%);
+            font-family: 'Montserrat', 'Segoe UI', Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        /* Nieve de fondo */
+        .snow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .card-container {
+            position: relative;
+            width: 380px;
+            height: 520px;
+            perspective: 1500px;
+            z-index: 2;
+            cursor: pointer;
+        }
+
+        /* Instrucción superior */
+        .instruction {
+            position: absolute;
+            top: -55px;
+            width: 100%;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: #f7d070;
+            text-shadow: 0 2px 10px rgba(247, 208, 112, 0.4);
+            animation: pulse 1.5s infinite alternate;
+            letter-spacing: 0.5px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.05); opacity: 1; text-shadow: 0 2px 15px rgba(247, 208, 112, 0.8); }
+        }
+
+        /* El Sobre */
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 380px;
+            bottom: 0;
+            background: #b82329; /* Rojo festivo */
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5), inset 0 2px 5px rgba(255,255,255,0.2);
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease;
+        }
+
+        /* Solapa superior */
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            border-left: 190px solid transparent;
+            border-right: 190px solid transparent;
+            border-top: 170px solid #9c1b21;
+            transform-origin: top center;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 4;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        /* Frente del sobre (solapas laterales e inferiores) */
+        .front-envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 230px;
+            background: #c92c33;
+            border-radius: 0 0 12px 12px;
+            clip-path: polygon(0 100%, 100% 100%, 100% 0, 50% 55%, 0 0);
+            box-shadow: inset 0 1px 3px rgba(255,255,255,0.15);
+        }
+
+        /* Sello dorado */
+        .seal {
+            position: absolute;
+            top: 150px;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            width: 75px;
+            height: 75px;
+            background: radial-gradient(circle, #f7d070, #c49526);
+            border-radius: 50%;
+            border: 3px double #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.4);
+            z-index: 6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            transition: all 0.5s ease;
+        }
+
+        .seal::before {
+            content: '✉';
+            color: #691417;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        /* Etiqueta / Dedicatoria exterior */
+        .envelope-label {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 8px 18px;
+            border-radius: 20px;
+            color: #8b181c;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            border: 2px solid #e2b13c;
+            white-space: nowrap;
+            z-index: 6;
+        }
+
+        /* Tarjeta Interior */
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+            width: 350px;
+            height: 440px;
+            background: #fffdf5;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 3;
+            transform: translateY(0);
+            transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1), box-shadow 0.8s;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 4px solid #e0b44c;
+            color: #1e3a2b;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .letter::before {
+            content: '';
+            position: absolute;
+            top: 5px; left: 5px; right: 5px; bottom: 5px;
+            border: 1px dashed #c29124;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        /* Sticker de Navidad */
+        .sticker {
+            width: 175px;
+            height: auto;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 6px 10px rgba(0,0,0,0.18));
+            transform: scale(0.9);
+            transition: transform 0.5s ease;
+        }
+
+        /* Mensaje */
+        .letter h2 {
+            font-family: 'Georgia', serif;
+            color: #b82329;
+            font-size: 20px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .letter h3 {
+            color: #1e3a2b;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            font-weight: 700;
+            border-bottom: 1px solid #e0b44c;
+            padding-bottom: 6px;
+            width: 80%;
+        }
+
+        .letter p {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #333;
+            margin-bottom: 14px;
+            padding: 0 10px;
+            font-style: italic;
+        }
+
+        .letter .signature {
+            font-size: 13px;
+            font-weight: bold;
+            color: #b82329;
+            margin-top: auto;
+            border-top: 1px solid #eee;
+            width: 100%;
+            padding-top: 8px;
+        }
+
+        /* ESTADO ABIERTO */
+        .opened .flap {
+            transform: rotateX(180deg);
+            z-index: 2;
+        }
+
+        .opened .letter {
+            transform: translateY(-200px) scale(1.03);
+            z-index: 7;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.4);
+        }
+
+        .opened .seal {
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .opened .instruction {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Confeti y destellos */
+        .confetti {
+            position: absolute;
+            pointer-events: none;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            z-index: 10;
+            opacity: 0;
+        }
+
+        @keyframes explode {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="snow-container" id="snow"></div>
+
+    <div class="card-container" id="cardContainer" onclick="toggleEnvelope()">
+        <div class="instruction" id="instruct">✨ ¡Toca el sobre para abrir! ✨</div>
+        
+        <div class="envelope" id="envelope">
+            <div class="flap"></div>
+            
+            <!-- Tarjeta interna que emerge -->
+            <div class="letter">
+                <!-- Tu sticker navideño de agradecimiento -->
+                <img src="data:image/png;base64,...(Tu Sticker)..." class="sticker" alt="Sticker Navideño">
+                
+                <h2>¡Muchas Gracias!</h2>
+                <h3>Para mi Jefe y Compañeros</h3>
+                <p>
+                    "Quiero agradecerles de corazón por todo el apoyo, el trabajo en equipo y los grandes momentos compartidos durante este año. ¡Es un orgullo trabajar con ustedes!"
+                </p>
+                <div class="signature">
+                    ✨ ¡Felices Fiestas y un próspero Año Nuevo! ✨
+                </div>
+            </div>
+
+            <!-- Frontal del sobre -->
+            <div class="front-envelope">
+                <div class="pocket"></div>
+                <div class="seal" id="seal"></div>
+                <div class="envelope-label">🎄 Para mi Jefe y Equipo de Trabajo 🎄</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Animación de nieve de fondo
+        const snowContainer = document.getElementById('snow');
+        for (let i = 0; i < 50; i++) {
+            const flake = document.createElement('div');
+            flake.style.position = 'absolute';
+            flake.style.background = '#fff';
+            flake.style.borderRadius = '50%';
+            flake.style.width = Math.random() * 4 + 2 + 'px';
+            flake.style.height = flake.style.width;
+            flake.style.left = Math.random() * 100 + 'vw';
+            flake.style.top = Math.random() * -20 + 'px';
+            flake.style.opacity = Math.random() * 0.7 + 0.3;
+            flake.style.animation = `fall ${Math.random() * 5 + 5}s linear infinite`;
+            flake.style.animationDelay = Math.random() * 5 + 's';
+            snowContainer.appendChild(flake);
+        }
+
+        // Estilo dinámico de nieve cayendo
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes fall {
+                to {
+                    transform: translateY(105vh) translateX(20px);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        let isOpen = false;
+
+        function toggleEnvelope() {
+            const container = document.getElementById('cardContainer');
+            const instruct = document.getElementById('instruct');
+            
+            if (!isOpen) {
+                container.classList.add('opened');
+                instruct.style.display = 'none';
+                createConfetti();
+                isOpen = true;
+            } else {
+                container.classList.remove('opened');
+                instruct.style.display = 'block';
+                isOpen = false;
+            }
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 60; i++) {
+                const conf = document.createElement('div');
+                conf.classList.add('confetti');
+                const colors = ['#f7d070', '#fff', '#ff5964', '#35a7ff', '#38b000', '#ffbe0b'];
+                conf.style.background = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.left = '50%';
+                conf.style.top = '40%';
+                
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 150 + 80;
+                const x = Math.cos(angle) * distance + 'px';
+                const y = (Math.sin(angle) * distance - 80) + 'px';
+                const rot = Math.random() * 360 + 'deg';
+                
+                conf.style.setProperty('--x', x);
+                conf.style.setProperty('--y', y);
+                conf.style.setProperty('--r', rot);
+                conf.style.animation = 'explode 1.2s cubic-bezier(0.1, 0.8, 0.3, 1) forwards';
+                
+                document.getElementById('cardContainer').appendChild(conf);
+                setTimeout(() => conf.remove(), 1200);
+            }
+        }
+    </script>
+</body>
+</html>
